@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BRAWL CUP 4 — Турнир</title>
+<meta name="description" content="Brawl Cup 4 — официальный турнир. Драфт игроков 13 июля, первые матчи 14 июля. Присоединяйтесь к сообществу.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   BRAWL CUP 4 — Tournament Landing Page
+   Design tokens
+   ============================================================ */
+:root{
+  --black:#050505;
+  --navy:#08172F;
+  --navy-2:#0b2144;
+  --navy-3:#0e2a52;
+  --lime:#5EFF6C;
+  --lime-bright:#7DFF75;
+  --blue:#3DA9FC;
+  --blue-deep:#1C6FD9;
+  --white:#F4F7FA;
+  --dim:#9FB0C4;
+
+  --glass:rgba(255,255,255,0.045);
+  --glass-strong:rgba(255,255,255,0.09);
+  --glass-border:rgba(255,255,255,0.14);
+  --glass-border-lit:rgba(126,255,150,0.45);
+
+  --font-display:'Orbitron', sans-serif;
+  --font-head:'Rajdhani', sans-serif;
+  --font-body:'Inter', sans-serif;
+
+  --ease:cubic-bezier(.16,.84,.36,1);
+  --section-pad:min(15vw,150px) 24px;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:auto;}
+html,body{
+  background:var(--black);
+  color:var(--white);
+  margin:0;
+  overflow-x:hidden;
+}
+body{
+  font-family:var(--font-body);
+  font-weight:400;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--lime);color:var(--black);}
+
+img,canvas,svg{display:block;max-width:100%;}
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;margin:0;padding:0;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-track{background:var(--black);}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--lime),var(--blue));border-radius:10px;}
+
+:focus-visible{outline:2px solid var(--lime-bright);outline-offset:3px;border-radius:4px;}
+
+/* ============================================================
+   Global background layers
+   ============================================================ */
+#bg-canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+  opacity:.85;
+}
+.bg-wash{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(60vw 60vw at 15% -5%, rgba(61,169,252,.16), transparent 60%),
+    radial-gradient(55vw 55vw at 100% 30%, rgba(94,255,108,.10), transparent 60%),
+    radial-gradient(80vw 60vw at 50% 120%, rgba(8,23,47,.9), transparent 60%),
+    linear-gradient(180deg, var(--black) 0%, var(--navy) 45%, #061225 100%);
+}
+.grain{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   Glass utility
+   ============================================================ */
+.glass{
+  position:relative;
+  background:linear-gradient(155deg, var(--glass-strong), var(--glass));
+  border:1px solid var(--glass-border);
+  border-radius:22px;
+  backdrop-filter:blur(22px) saturate(140%);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.10),
+    0 20px 60px -20px rgba(0,0,0,.7);
+}
+.glass::before{
+  content:'';
+  position:absolute;inset:0;
+  border-radius:inherit;
+  padding:1px;
+  background:linear-gradient(135deg, rgba(255,255,255,.35), transparent 35%, transparent 65%, rgba(126,255,150,.25));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+  opacity:.6;
+}
+
+/* ============================================================
+   Type
+   ============================================================ */
+.eyebrow{
+  font-family:var(--font-head);
+  font-weight:700;
+  letter-spacing:.42em;
+  text-transform:uppercase;
+  font-size:12px;
+  color:var(--lime-bright);
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+}
+.eyebrow::before{
+  content:'';
+  width:28px;height:1px;
+  background:linear-gradient(90deg,var(--lime-bright),transparent);
+}
+h1,h2,h3{
+  font-family:var(--font-display);
+  margin:0;
+  color:var(--white);
+  letter-spacing:.01em;
+}
+.section-title{
+  font-size:clamp(30px,4.6vw,56px);
+  line-height:1.05;
+  text-transform:uppercase;
+}
+.section-title .accent{color:var(--lime-bright);}
+.lede{
+  font-family:var(--font-body);
+  color:var(--dim);
+  font-size:clamp(15px,1.6vw,18px);
+  max-width:640px;
+  line-height:1.75;
+}
+
+/* Neon text glow helper */
+.glow-text{
+  text-shadow:0 0 18px rgba(126,255,150,.55), 0 0 42px rgba(61,169,252,.25);
+}
+
+/* ============================================================
+   Intro / Loading Screen
+   ============================================================ */
+#intro{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--black);
+  overflow:hidden;
+}
+#intro-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+}
+.intro-vignette{
+  position:absolute;inset:0;
+  background:radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(0,0,0,.75) 100%);
+  pointer-events:none;
+}
+.intro-content{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:22px;
+  padding:24px;
+}
+.intro-mark{
+  width:48px;height:48px;
+  opacity:0;
+  filter:drop-shadow(0 0 14px rgba(126,255,150,.7));
+}
+.intro-title{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:clamp(38px,10vw,108px);
+  line-height:1;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  background:linear-gradient(120deg,#fff 20%,var(--lime-bright) 45%,#fff 60%,var(--blue) 85%);
+  background-size:300% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:shimmer 6s linear infinite;
+}
+.intro-title .char{
+  display:inline-block;
+  opacity:0;
+  filter:blur(14px);
+  transform:translateY(24px) scale(.9);
+  will-change:transform,opacity,filter;
+}
+@keyframes shimmer{
+  0%{background-position:0% 50%;}
+  100%{background-position:300% 50%;}
+}
+.intro-subtitle{
+  font-family:var(--font-head);
+  font-weight:600;
+  letter-spacing:.5em;
+  text-transform:uppercase;
+  font-size:clamp(12px,1.8vw,18px);
+  color:var(--dim);
+  opacity:0;
+}
+.intro-subtitle b{
+  color:var(--lime-bright);
+  font-weight:700;
+  text-shadow:0 0 20px rgba(126,255,150,.6);
+}
+.swipe-cue{
+  margin-top:36px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  opacity:0;
+  cursor:pointer;
+  background:none;
+  border:none;
+  color:var(--dim);
+  font-family:var(--font-head);
+}
+.swipe-cue span{
+  font-size:12px;
+  letter-spacing:.35em;
+  text-transform:uppercase;
+}
+.swipe-cue svg{
+  width:22px;height:22px;
+  color:var(--lime-bright);
+  animation:bob 1.6s ease-in-out infinite;
+}
+@keyframes bob{
+  0%,100%{transform:translateY(0);opacity:.4;}
+  50%{transform:translateY(-8px);opacity:1;}
+}
+
+/* ============================================================
+   App shell
+   ============================================================ */
+#app{
+  position:relative;
+  z-index:2;
+  opacity:0;
+}
+.badge-fixed{
+  position:fixed;
+  top:26px;left:26px;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 16px 10px 10px;
+  font-family:var(--font-head);
+  font-weight:700;
+  letter-spacing:.14em;
+  font-size:12px;
+  text-transform:uppercase;
+  opacity:0;
+}
+.badge-fixed svg{width:20px;height:20px;color:var(--lime-bright);}
+.badge-fixed{transition:border-color .35s ease, transform .35s ease, box-shadow .35s ease;}
+.badge-fixed.static{opacity:1;}
+.badge-fixed[href]{cursor:pointer;}
+.badge-fixed[href]:hover{border-color:var(--glass-border-lit);transform:translateY(-2px);box-shadow:0 0 30px -10px rgba(94,255,108,.4);}
+
+/* ============================================================
+   News page
+   ============================================================ */
+.news-hero{
+  padding:168px 24px 50px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+.news-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:26px;
+  max-width:1240px;
+  margin:0 auto;
+  padding:0 24px 160px;
+}
+.news-card{
+  padding:30px 28px 28px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  transition:transform .5s var(--ease), border-color .5s ease, box-shadow .5s ease;
+}
+.news-card:hover{
+  transform:translateY(-8px);
+  border-color:var(--glass-border-lit);
+  box-shadow:0 30px 70px -25px rgba(0,0,0,.8), 0 0 40px -12px rgba(94,255,108,.3);
+}
+.news-card .date{
+  font-family:var(--font-head);
+  font-weight:700;
+  font-size:11px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--lime-bright);
+}
+.news-card h3{
+  font-family:var(--font-display);
+  font-size:clamp(17px,2vw,20px);
+  text-transform:uppercase;
+  line-height:1.3;
+}
+.news-card p{
+  color:var(--dim);
+  font-size:14px;
+  line-height:1.75;
+  flex:1;
+  margin:0;
+}
+.cta-btn.sm{padding:12px 22px;font-size:11px;margin-top:4px;align-self:flex-start;opacity:1;}
+.cta-btn.sm .ico{width:15px;height:15px;}
+
+@media (max-width:980px){
+  .news-grid{grid-template-columns:1fr 1fr;}
+}
+@media (max-width:640px){
+  .news-hero{padding-top:120px;}
+  .news-grid{grid-template-columns:1fr;padding-bottom:120px;}
+}
+
+section{position:relative;z-index:2;}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px;}
+
+/* Divider / bracket-line motif */
+.bracket-divider{
+  position:relative;
+  height:120px;
+  max-width:1240px;
+  margin:0 auto;
+  pointer-events:none;
+}
+.bracket-divider svg{width:100%;height:100%;overflow:visible;}
+.bracket-divider path{
+  fill:none;
+  stroke:url(#bracketGrad);
+  stroke-width:1.5;
+  stroke-dasharray:1 1;
+}
+
+/* ============================================================
+   Hero
+   ============================================================ */
+.hero{
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:140px 24px 100px;
+  gap:26px;
+}
+.hero-eyebrow{opacity:0;}
+.hero-title{
+  font-size:clamp(46px,9vw,132px);
+  line-height:.96;
+  text-transform:uppercase;
+  opacity:0;
+}
+.hero-title .line{display:block;}
+.hero-title .num{color:var(--lime-bright);}
+.hero-sub{
+  font-family:var(--font-head);
+  font-weight:600;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--dim);
+  font-size:clamp(12px,1.6vw,16px);
+  opacity:0;
+}
+.hero-dates{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  justify-content:center;
+  opacity:0;
+}
+.pill{
+  font-family:var(--font-head);
+  font-weight:700;
+  font-size:12px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  padding:9px 16px;
+  border-radius:999px;
+  color:var(--white);
+}
+
+/* CTA glass button */
+.cta-btn{
+  --glow:var(--lime-bright);
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding:20px 40px;
+  border-radius:999px;
+  font-family:var(--font-head);
+  font-weight:700;
+  font-size:16px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--white);
+  background:linear-gradient(155deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  isolation:isolate;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .45s var(--ease), border-color .35s ease, box-shadow .45s ease;
+  box-shadow:0 0 0 rgba(126,255,150,0);
+  opacity:0;
+  margin-top:6px;
+}
+.cta-btn::before{
+  content:'';
+  position:absolute;inset:-1px;
+  z-index:-1;
+  border-radius:inherit;
+  background:conic-gradient(from 0deg, var(--lime) 0%, var(--blue) 30%, transparent 55%, var(--lime) 100%);
+  opacity:0;
+  transition:opacity .45s ease;
+  animation:spin 5s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.cta-btn::after{
+  content:'';
+  position:absolute;inset:1px;
+  z-index:-1;
+  border-radius:inherit;
+  background:linear-gradient(155deg, rgba(10,14,20,.92), rgba(6,10,16,.92));
+}
+.cta-btn .ico{width:20px;height:20px;flex:none;color:var(--glow);transition:transform .4s var(--ease);}
+.cta-btn:hover{
+  transform:translateY(-3px);
+  border-color:rgba(126,255,150,.5);
+  box-shadow:0 0 40px rgba(94,255,108,.35), 0 0 80px rgba(61,169,252,.18);
+}
+.cta-btn:hover::before{opacity:1;}
+.cta-btn:hover .ico{transform:translateX(3px);}
+.cta-btn:active{transform:translateY(-1px) scale(.97);}
+.cta-btn.flash{animation:flashPulse .55s ease;}
+@keyframes flashPulse{
+  0%{box-shadow:0 0 0 rgba(126,255,150,0);}
+  40%{box-shadow:0 0 60px rgba(126,255,150,.75), 0 0 120px rgba(61,169,252,.4);}
+  100%{box-shadow:0 0 40px rgba(94,255,108,.35);}
+}
+.cta-btn.lg{padding:24px 52px;font-size:17px;}
+.cta-btn.blue{--glow:var(--blue);}
+.cta-btn.blue::before{background:conic-gradient(from 0deg, var(--blue) 0%, var(--lime) 30%, transparent 55%, var(--blue) 100%);}
+.cta-btn.blue:hover{box-shadow:0 0 40px rgba(61,169,252,.4), 0 0 80px rgba(94,255,108,.15);}
+
+/* ============================================================
+   Reveal utility (JS-driven)
+   ============================================================ */
+.reveal{opacity:0;transform:translateY(46px);filter:blur(8px);}
+
+/* ============================================================
+   Section heads
+   ============================================================ */
+.section-head{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  margin-bottom:64px;
+}
+.section-head.center{align-items:center;text-align:center;margin-left:auto;margin-right:auto;}
+
+/* ============================================================
+   Champions
+   ============================================================ */
+.champions{padding:var(--section-pad);}
+.champ-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:28px;
+}
+.champ-card{
+  padding:44px 30px 36px;
+  text-align:center;
+  transition:transform .5s var(--ease), box-shadow .5s ease, border-color .5s ease;
+}
+.champ-card:hover{
+  transform:translateY(-10px) scale(1.035);
+  border-color:var(--glass-border-lit);
+  box-shadow:0 30px 70px -25px rgba(0,0,0,.8), 0 0 50px -10px rgba(94,255,108,.35);
+}
+.champ-card .rank{
+  font-family:var(--font-head);
+  font-size:11px;
+  letter-spacing:.35em;
+  color:var(--dim);
+  text-transform:uppercase;
+}
+.champ-card .cup{
+  width:46px;height:46px;
+  margin:18px auto 14px;
+  color:var(--lime-bright);
+  filter:drop-shadow(0 0 12px rgba(126,255,150,.55));
+}
+.champ-card .season{
+  font-family:var(--font-head);
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.2em;
+  color:var(--blue);
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+.champ-card .team{
+  font-family:var(--font-display);
+  font-size:clamp(20px,2.4vw,26px);
+  text-transform:uppercase;
+}
+
+/* ============================================================
+   Announcement
+   ============================================================ */
+.announce{padding:var(--section-pad);}
+.announce-grid{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:60px;
+  align-items:start;
+}
+.announce p{
+  color:var(--dim);
+  font-size:clamp(15px,1.5vw,17px);
+  line-height:1.9;
+  margin:0 0 22px;
+}
+.announce p.first::first-letter{
+  font-family:var(--font-display);
+  font-size:56px;
+  color:var(--lime-bright);
+  float:left;
+  line-height:.8;
+  margin:6px 12px 0 0;
+  text-shadow:0 0 24px rgba(126,255,150,.5);
+}
+.date-stack{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.date-card{
+  display:flex;
+  align-items:center;
+  gap:20px;
+  padding:26px 26px;
+}
+.date-card .num{
+  font-family:var(--font-display);
+  font-size:34px;
+  color:var(--white);
+  line-height:1;
+  white-space:nowrap;
+}
+.date-card .num span{color:var(--lime-bright);}
+.date-card .meta{display:flex;flex-direction:column;gap:4px;}
+.date-card .meta b{
+  font-family:var(--font-head);
+  font-size:14px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.date-card .meta small{color:var(--dim);font-size:12px;letter-spacing:.05em;}
+.date-card .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--lime-bright);
+  box-shadow:0 0 12px rgba(126,255,150,.9);
+  flex:none;
+}
+
+/* ============================================================
+   Bracket
+   ============================================================ */
+.bracket{padding:var(--section-pad);}
+
+.bracket-hint{
+  text-align:center;
+  font-family:var(--font-head);
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--dim);
+  margin:0 0 18px;
+}
+
+.bracket-scroll{
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:4px 4px 14px;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;
+  scrollbar-color:var(--lime) transparent;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, black 26px, black calc(100% - 26px), transparent 100%);
+  mask-image:linear-gradient(90deg, transparent 0, black 26px, black calc(100% - 26px), transparent 100%);
+}
+.bracket-scroll::-webkit-scrollbar{height:6px;}
+.bracket-scroll::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--lime),var(--blue));border-radius:6px;}
+
+.bracket-tree{
+  position:relative;
+  display:flex;
+  align-items:stretch;
+  gap:30px;
+  width:max-content;
+  min-width:100%;
+  height:1280px;
+  padding:44px 14px 10px;
+  box-sizing:border-box;
+}
+.bracket-lines{
+  position:absolute;
+  top:0;left:0;
+  pointer-events:none;
+  overflow:visible;
+  z-index:0;
+}
+.bracket-lines path{
+  fill:none;
+  stroke:rgba(148,255,177,.5);
+  stroke-width:1.5;
+  filter:drop-shadow(0 0 3px rgba(94,255,108,.35));
+}
+
+.bracket-col-wrap{
+  display:flex;
+  flex-direction:column;
+  width:172px;
+  flex:none;
+  position:relative;
+  z-index:1;
+}
+.bracket-col-wrap.final-wrap{width:196px;}
+.bracket-col-wrap.wide{width:208px;}
+.col-label{
+  flex:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  text-align:center;
+  margin-bottom:18px;
+  font-family:var(--font-head);
+  font-weight:700;
+  font-size:11px;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--lime-bright);
+  opacity:.85;
+}
+.col-label .stage-main{display:block;}
+.col-label .stage-sub{
+  display:block;
+  font-family:var(--font-body);
+  font-weight:500;
+  font-size:9px;
+  letter-spacing:.14em;
+  color:var(--dim);
+  opacity:.8;
+}
+.bracket-col{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-around;
+}
+.final-wrap .bracket-col{justify-content:center;align-items:center;}
+
+.b-match{
+  border-radius:14px;
+  padding:5px;
+  transition:border-color .4s ease, transform .4s ease, box-shadow .4s ease;
+}
+.b-match:hover{
+  border-color:var(--glass-border-lit);
+  box-shadow:0 0 30px -10px rgba(94,255,108,.45);
+  transform:translateY(-2px);
+}
+.b-team{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 11px;
+  border-radius:10px;
+}
+.b-team + .b-team{border-top:1px solid rgba(255,255,255,.08);}
+.b-team .seed{
+  font-family:var(--font-head);
+  font-size:10px;
+  font-weight:700;
+  color:var(--lime-bright);
+  min-width:28px;
+  flex:none;
+}
+.b-team .tname{
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:12.5px;
+  line-height:1.18;
+  letter-spacing:.01em;
+  color:var(--white);
+  overflow-wrap:break-word;
+  word-break:break-word;
+}
+.b-match.tbd .tname{color:var(--dim);font-weight:500;}
+.b-match.tbd .seed{color:var(--dim);}
+.b-team.pending .tname{color:var(--dim);font-weight:500;}
+.b-team.pending .seed{color:var(--dim);}
+
+
+.b-match.final{
+  padding:20px 22px 22px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+.b-match.final .trophy{
+  width:34px;height:34px;
+  color:var(--lime-bright);
+  margin-bottom:10px;
+  filter:drop-shadow(0 0 14px rgba(126,255,150,.55));
+}
+.b-match.final .b-team{width:100%;justify-content:center;border-top:none;padding:6px 12px;}
+.b-match.final .vs{
+  font-family:var(--font-head);
+  font-size:10px;
+  letter-spacing:.35em;
+  color:var(--dim);
+  margin:2px 0;
+}
+
+.ph-sub{
+  margin-top:26px;
+  text-align:center;
+  font-size:12px;
+  color:rgba(159,176,196,.6);
+  letter-spacing:.05em;
+}
+
+/* ============================================================
+   Sponsors
+   ============================================================ */
+.sponsors{padding:var(--section-pad);}
+.sponsor-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:26px;
+}
+.sponsor-card{
+  padding:52px 34px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:22px;
+  transition:transform .5s var(--ease), border-color .5s ease;
+}
+.sponsor-card:hover{transform:translateY(-8px);border-color:var(--glass-border-lit);}
+.sponsor-card .tag{
+  font-family:var(--font-head);
+  font-size:11px;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--dim);
+}
+.sponsor-card h3{
+  font-size:clamp(22px,2.6vw,30px);
+  text-transform:uppercase;
+  line-height:1.15;
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+footer{
+  padding:50px 24px 40px;
+}
+.footer-glass{
+  padding:26px 30px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px;
+  border-radius:22px;
+}
+.footer-glass .fmark{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-head);
+  font-weight:700;
+  letter-spacing:.14em;
+  font-size:13px;
+  text-transform:uppercase;
+}
+.footer-glass svg{width:18px;height:18px;color:var(--lime-bright);}
+.footer-glass p{margin:0;color:var(--dim);font-size:13px;letter-spacing:.02em;}
+
+/* ============================================================
+   Floating ambient shapes
+   ============================================================ */
+.float-orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(60px);
+  pointer-events:none;
+  opacity:.5;
+  z-index:0;
+}
+
+/* ============================================================
+   Floating action buttons (News / Team tier list)
+   ============================================================ */
+.fab-stack{
+  position:fixed;
+  right:26px;
+  bottom:26px;
+  z-index:60;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:12px;
+}
+.fab-btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:15px 22px;
+  border-radius:999px;
+  font-family:var(--font-head);
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--white);
+  background:linear-gradient(155deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 14px 40px -14px rgba(0,0,0,.7);
+  opacity:0;
+  transform:translateY(16px) scale(.94);
+  pointer-events:none;
+  cursor:pointer;
+  transition:opacity .5s var(--ease), transform .5s var(--ease), border-color .35s ease, box-shadow .35s ease;
+}
+.fab-btn.visible{
+  opacity:1;
+  transform:translateY(0) scale(1);
+  pointer-events:auto;
+}
+.fab-btn svg{width:17px;height:17px;color:var(--lime-bright);flex:none;}
+.fab-btn:hover{
+  border-color:rgba(126,255,150,.5);
+  box-shadow:0 0 34px rgba(94,255,108,.35), 0 14px 40px -14px rgba(0,0,0,.7);
+  transform:translateY(-3px) scale(1.03);
+}
+.fab-btn:active{transform:translateY(-1px) scale(.97);}
+
+/* Inactive / coming-soon variant (e.g. Team tier list) */
+.fab-btn.disabled{cursor:not-allowed;color:var(--dim);}
+.fab-btn.disabled svg{color:var(--dim);}
+.fab-btn.disabled.visible{opacity:.6;}
+.fab-btn.disabled:hover{
+  transform:translateY(0) scale(1);
+  border-color:rgba(255,255,255,.22);
+  box-shadow:0 14px 40px -14px rgba(0,0,0,.7);
+}
+.fab-btn.disabled:active{transform:none;}
+
+.fab-badge{
+  font-family:var(--font-head);
+  font-weight:700;
+  font-size:9px;
+  letter-spacing:.08em;
+  padding:3px 8px;
+  border-radius:999px;
+  color:var(--black);
+  background:linear-gradient(120deg,var(--lime-bright),var(--blue));
+  text-transform:uppercase;
+  line-height:1.4;
+  flex:none;
+}
+
+@media (max-width:640px){
+  .fab-stack{right:16px;bottom:16px;gap:10px;}
+  .fab-btn{padding:13px 18px;font-size:12px;}
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width:980px){
+  .announce-grid{grid-template-columns:1fr;gap:40px;}
+  .champ-grid{grid-template-columns:1fr 1fr;}
+  .sponsor-row{grid-template-columns:1fr;}
+}
+@media (max-width:640px){
+  :root{--section-pad:90px 20px;}
+  .champ-grid{grid-template-columns:1fr;}
+  .hero{padding-top:120px;}
+  .badge-fixed{top:16px;left:16px;padding:8px 12px 8px 8px;font-size:10px;}
+  .cta-btn{padding:17px 28px;font-size:14px;width:100%;justify-content:center;}
+  .cta-btn.lg{padding:19px 30px;}
+  .sponsor-card{padding:38px 26px;}
+  .footer-glass{flex-direction:column;align-items:flex-start;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- ================= Global background layers ================= -->
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+<div class="bg-wash" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ================= Intro / Loading Screen ================= -->
+<div id="intro">
+  <canvas id="intro-canvas" aria-hidden="true"></canvas>
+  <div class="intro-vignette" aria-hidden="true"></div>
+  <div class="intro-content">
+    <svg class="intro-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M24 3 L29 18 L44 18 L32 27 L36.5 42 L24 33 L11.5 42 L16 27 L4 18 L19 18 Z" stroke="#7DFF75" stroke-width="1.4" fill="rgba(126,255,150,.08)"/>
+    </svg>
+    <h1 class="intro-title">BRAWL CUP 4</h1>
+    <p class="intro-subtitle">Trepsizex <b>Worked</b></p>
+    <button class="swipe-cue" id="swipeCue" aria-label="Войти на сайт турнира">
+      <span>Свайпните вверх, чтобы войти</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ================= Main application ================= -->
+<div id="app">
+
+  <div class="badge-fixed glass">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 L14.5 9 L22 9 L16 13.5 L18 21 L12 16.5 L6 21 L8 13.5 L2 9 L9.5 9 Z"/></svg>
+    Brawl&nbsp;Cup&nbsp;4
+  </div>
+
+  <!-- ================= Hero ================= -->
+  <section class="hero">
+    <div class="float-orb reveal" data-speed="-0.15" style="width:520px;height:520px;top:-10%;left:-12%;background:radial-gradient(circle,rgba(94,255,108,.25),transparent 70%);"></div>
+    <div class="float-orb reveal" data-speed="0.2" style="width:460px;height:460px;bottom:-15%;right:-10%;background:radial-gradient(circle,rgba(61,169,252,.22),transparent 70%);"></div>
+
+    <span class="eyebrow hero-eyebrow reveal">Четвёртый сезон · Официальный турнир</span>
+    <h1 class="hero-title glow-text reveal">
+      <span class="line">Brawl Cup</span>
+      <span class="line num">4</span>
+    </h1>
+    <p class="hero-sub reveal">Trepsizex Worked — Драфт 13 июля · Матчи с 14 июля</p>
+
+    <div class="hero-dates reveal">
+      <span class="pill glass">Старт — 14 июля</span>
+    </div>
+
+    <a class="cta-btn lg reveal" href="https://t.me/TrepsizexWorked" target="_blank" rel="noopener">
+      <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.6 2.7 11c-1 .4-1 1.7.1 2l4.7 1.5 1.8 5.7c.3.9 1.4 1.1 2 .4l2.6-2.8 4.8 3.6c.8.6 1.9.1 2.1-.9l3.2-15c.2-1-.7-1.8-1.7-1.5ZM8.7 14.9l9.6-8.6c.3-.3.6.1.3.4l-8 8.3-.3 3.3-1.6-3.4Z"/></svg>
+      Наш Telegram
+    </a>
+  </section>
+
+  <div class="bracket-divider" aria-hidden="true">
+    <svg viewBox="0 0 1240 120" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="bracketGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#5EFF6C" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#5EFF6C" stop-opacity=".8"/>
+          <stop offset="100%" stop-color="#3DA9FC" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,60 H480 L520,20 H720 L760,60 H1240"/>
+    </svg>
+  </div>
+
+  <!-- ================= Previous Champions ================= -->
+  <section class="champions">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Зал чемпионов</span>
+        <h2 class="section-title">Те, кто <span class="accent">правил</span> сеткой</h2>
+        <p class="lede">Три сезона, три чемпиона. Имена, вписанные в историю Brawl Cup — кто присоединится к ним в этом сезоне?</p>
+      </div>
+
+      <div class="champ-grid" data-stagger>
+        <article class="champ-card glass reveal">
+          <span class="rank">Чемпион</span>
+          <svg class="cup" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M14 8h20v10c0 6-4.5 11-10 11s-10-5-10-11V8Z"/>
+            <path d="M14 12H8c0 6 3 9 6.5 9.6M34 12h6c0 6-3 9-6.5 9.6"/>
+            <path d="M24 29v7M17 40h14M19.5 36h9l1.5 4h-12l1.5-4Z"/>
+          </svg>
+          <div class="season">Сезон 1</div>
+          <div class="team">Kit Huesos</div>
+        </article>
+
+        <article class="champ-card glass reveal">
+          <span class="rank">Чемпион</span>
+          <svg class="cup" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M14 8h20v10c0 6-4.5 11-10 11s-10-5-10-11V8Z"/>
+            <path d="M14 12H8c0 6 3 9 6.5 9.6M34 12h6c0 6-3 9-6.5 9.6"/>
+            <path d="M24 29v7M17 40h14M19.5 36h9l1.5 4h-12l1.5-4Z"/>
+          </svg>
+          <div class="season">Сезон 2</div>
+          <div class="team">Best Boys</div>
+        </article>
+
+        <article class="champ-card glass reveal">
+          <span class="rank">Чемпион</span>
+          <svg class="cup" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M14 8h20v10c0 6-4.5 11-10 11s-10-5-10-11V8Z"/>
+            <path d="M14 12H8c0 6 3 9 6.5 9.6M34 12h6c0 6-3 9-6.5 9.6"/>
+            <path d="M24 29v7M17 40h14M19.5 36h9l1.5 4h-12l1.5-4Z"/>
+          </svg>
+          <div class="season">Сезон 3</div>
+          <div class="team">Lively Ones</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="bracket-divider" aria-hidden="true">
+    <svg viewBox="0 0 1240 120" preserveAspectRatio="none">
+      <path d="M1240,60 H760 L720,100 H520 L480,60 H0" stroke="url(#bracketGrad)"/>
+    </svg>
+  </div>
+
+  <!-- ================= Tournament Announcement ================= -->
+  <section class="announce">
+    <div class="wrap announce-grid">
+      <div>
+        <div class="section-head reveal">
+          <span class="eyebrow">Анонс турнира</span>
+          <h2 class="section-title">Новый сезон <span class="accent">начинается</span></h2>
+        </div>
+        <div class="reveal">
+          <p class="first">Добро пожаловать в новый сезон нашего турнира! Соревнование вот-вот начнётся — сильнейшие команды готовятся сразиться за титул чемпиона.</p>
+          <p>Турнир официально стартует с жеребьёвки игроков 13 июля, когда будут определены все пары и турнирная сетка.</p>
+          <p>Первые официальные матчи начнутся 14 июля — старт захватывающего соревнования, полного напряжённых битв, незабываемых моментов и борьбы за звание новых чемпионов.</p>
+          <p>Следите за обновлениями и поддерживайте свою любимую команду на протяжении всего турнира!</p>
+        </div>
+      </div>
+
+      <div class="date-stack" data-stagger>
+        <div class="date-card glass reveal">
+          <div class="num">13<span>·07</span></div>
+          <div class="meta"><b>Жеребьёвка игроков</b><small>Пары и сетка определены</small></div>
+          <span class="dot" aria-hidden="true"></span>
+        </div>
+        <div class="date-card glass reveal">
+          <div class="num">14<span>·07</span></div>
+          <div class="meta"><b>Первые матчи</b><small>Старт соревнования</small></div>
+          <span class="dot" aria-hidden="true"></span>
+        </div>
+        <div id="three-accent" class="reveal" style="height:220px;margin-top:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="bracket-divider" aria-hidden="true">
+    <svg viewBox="0 0 1240 120" preserveAspectRatio="none">
+      <path d="M0,60 H480 L520,20 H720 L760,60 H1240" stroke="url(#bracketGrad)"/>
+    </svg>
+  </div>
+
+  <!-- ================= Tournament Bracket ================= -->
+  <section class="bracket">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <span class="eyebrow">Путь к финалу</span>
+        <h2 class="section-title">Турнирная <span class="accent">сетка</span></h2>
+        <p class="lede">От 1/16 финала до гранд-финала — следите за каждым матчем на пути к трофею.</p>
+      </div>
+
+      <p class="bracket-hint reveal">Листайте, чтобы увидеть всю сетку →</p>
+
+      <div class="bracket-scroll">
+        <div class="bracket-tree" id="bracketTree">
+          <svg class="bracket-lines" id="bracketLines" aria-hidden="true"></svg>
+
+          <div class="bracket-col-wrap wide" data-stagger>
+            <span class="col-label reveal"><span class="stage-main">Раунд 32</span><span class="stage-sub">1/16 финала</span></span>
+            <div class="bracket-col">
+              <div class="b-match glass reveal" id="m-l32-1">
+                <div class="b-team"><span class="seed" title="Mortis Main">MTS</span><span class="tname">Mortis Main</span></div>
+                <div class="b-team"><span class="seed" title="NoName Team">NNT</span><span class="tname">NoName Team</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l32-2">
+                <div class="b-team"><span class="seed" title="Statcute">STC</span><span class="tname">Statcute</span></div>
+                <div class="b-team"><span class="seed" title="Black Fleet">ODS</span><span class="tname">Black Fleet</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l32-3">
+                <div class="b-team"><span class="seed" title="MWA Team">MWA</span><span class="tname">MWA Team</span></div>
+                <div class="b-team"><span class="seed" title="Ebateems">ETM</span><span class="tname">Ebateems</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l32-4">
+                <div class="b-team"><span class="seed" title="Lowtabs">LTB</span><span class="tname">Lowtabs</span></div>
+                <div class="b-team"><span class="seed" title="Nos Academy">NA</span><span class="tname">Nos Academy</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l32-5">
+                <div class="b-team"><span class="seed" title="Switch">SWT</span><span class="tname">Switch</span></div>
+                <div class="b-team"><span class="seed" title="Bykkake">BKE</span><span class="tname">Bykkake</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l32-6">
+                <div class="b-team"><span class="seed" title="Best Boys">BB</span><span class="tname">Best Boys</span></div>
+                <div class="b-team"><span class="seed" title="Rosta">RST</span><span class="tname">Rosta</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l32-7">
+                <div class="b-team"><span class="seed" title="Silent Night">SLN</span><span class="tname">Silent Night</span></div>
+                <div class="b-team"><span class="seed" title="Kit Last Dance">KLD</span><span class="tname">Kit Last Dance</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l32-8">
+                <div class="b-team"><span class="seed" title="Broodskoe">BD</span><span class="tname">Broodskoe</span></div>
+                <div class="b-team"><span class="seed" title="ZND Minions">ZND</span><span class="tname">ZND Minions</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bracket-col-wrap" data-stagger>
+            <span class="col-label reveal"><span class="stage-main">Раунд 16</span><span class="stage-sub">1/8 финала</span></span>
+            <div class="bracket-col">
+              <div class="b-match glass reveal" id="m-l16-1">
+                <div class="b-team"><span class="seed" title="Mortis Main">MTS</span><span class="tname">Mortis Main</span></div>
+                <div class="b-team"><span class="seed" title="Statcute">STC</span><span class="tname">Statcute</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l16-2">
+                <div class="b-team"><span class="seed" title="Ebateems">ETM</span><span class="tname">Ebateems</span></div>
+                <div class="b-team"><span class="seed" title="Lowtabs">LTB</span><span class="tname">Lowtabs</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l16-3">
+                <div class="b-team"><span class="seed" title="Bykkake">BKE</span><span class="tname">Bykkake</span></div>
+                <div class="b-team"><span class="seed" title="Best Boys">BB</span><span class="tname">Best Boys</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l16-4">
+                <div class="b-team"><span class="seed" title="Silent Night">SLN</span><span class="tname">Silent Night</span></div>
+                <div class="b-team"><span class="seed" title="ZND Minions">ZND</span><span class="tname">ZND Minions</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bracket-col-wrap" data-stagger>
+            <span class="col-label reveal">Четвертьфинал</span>
+            <div class="bracket-col">
+              <div class="b-match glass reveal" id="m-l8-1">
+                <div class="b-team"><span class="seed" title="Statcute">STC</span><span class="tname">Statcute</span></div>
+                <div class="b-team"><span class="seed" title="Ebateems">ETM</span><span class="tname">Ebateems</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-l8-2">
+                <div class="b-team"><span class="seed" title="Best Boys">BB</span><span class="tname">Best Boys</span></div>
+                <div class="b-team"><span class="seed" title="Silent Night">SLN</span><span class="tname">Silent Night</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bracket-col-wrap" data-stagger>
+            <span class="col-label reveal">Полуфинал</span>
+            <div class="bracket-col">
+              <div class="b-match glass reveal" id="m-l4-1">
+                <div class="b-team"><span class="seed" title="Statcute">STC</span><span class="tname">Statcute</span></div>
+                <div class="b-team"><span class="seed" title="Silent Night">SLN</span><span class="tname">Silent Night</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bracket-col-wrap final-wrap" data-stagger>
+            <span class="col-label reveal">Гранд-финал</span>
+            <div class="bracket-col">
+              <div class="b-match final glass tbd reveal" id="m-final">
+                <svg class="trophy" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <path d="M14 8h20v10c0 6-4.5 11-10 11s-10-5-10-11V8Z"/>
+                  <path d="M14 12H8c0 6 3 9 6.5 9.6M34 12h6c0 6-3 9-6.5 9.6"/>
+                  <path d="M24 29v7M17 40h14M19.5 36h9l1.5 4h-12l1.5-4Z"/>
+                </svg>
+                <div class="b-team"><span class="seed">—</span><span class="tname">Уточняется</span></div>
+                <span class="vs">VS</span>
+                <div class="b-team"><span class="seed">—</span><span class="tname">Уточняется</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bracket-col-wrap" data-stagger>
+            <span class="col-label reveal">Полуфинал</span>
+            <div class="bracket-col">
+              <div class="b-match glass reveal" id="m-r4-1">
+                <div class="b-team"><span class="seed" title="Lawt Murad">LM</span><span class="tname">Lawt Murad</span></div>
+                <div class="b-team"><span class="seed" title="Barcelona">BAR</span><span class="tname">Barcelona</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bracket-col-wrap" data-stagger>
+            <span class="col-label reveal">Четвертьфинал</span>
+            <div class="bracket-col">
+              <div class="b-match glass reveal" id="m-r8-1">
+                <div class="b-team"><span class="seed" title="Lawt Murad">LM</span><span class="tname">Lawt Murad</span></div>
+                <div class="b-team"><span class="seed" title="GgWp Team">GWT</span><span class="tname">GgWp Team</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r8-2">
+                <div class="b-team"><span class="seed" title="Raven eSports">RVN</span><span class="tname">Raven eSports</span></div>
+                <div class="b-team"><span class="seed" title="Barcelona">BAR</span><span class="tname">Barcelona</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bracket-col-wrap" data-stagger>
+            <span class="col-label reveal"><span class="stage-main">Раунд 16</span><span class="stage-sub">1/8 финала</span></span>
+            <div class="bracket-col">
+              <div class="b-match glass reveal" id="m-r16-1">
+                <div class="b-team"><span class="seed" title="Silent Reapers">SLR</span><span class="tname">Silent Reapers</span></div>
+                <div class="b-team"><span class="seed" title="Lawt Murad">LM</span><span class="tname">Lawt Murad</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r16-2">
+                <div class="b-team"><span class="seed" title="GgWp Team">GWT</span><span class="tname">GgWp Team</span></div>
+                <div class="b-team"><span class="seed" title="Uzniki Vozdyxa">UV</span><span class="tname">Uzniki Vozdyxa</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r16-3">
+                <div class="b-team"><span class="seed" title="Raven eSports">RVN</span><span class="tname">Raven eSports</span></div>
+                <div class="b-team"><span class="seed" title="Nos eSports">NOS</span><span class="tname">Nos eSports</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r16-4">
+                <div class="b-team"><span class="seed" title="Zenith">ZNT</span><span class="tname">Zenith</span></div>
+                <div class="b-team"><span class="seed" title="Barcelona">BAR</span><span class="tname">Barcelona</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bracket-col-wrap wide" data-stagger>
+            <span class="col-label reveal"><span class="stage-main">Раунд 32</span><span class="stage-sub">1/16 финала</span></span>
+            <div class="bracket-col">
+              <div class="b-match glass reveal" id="m-r32-1">
+                <div class="b-team"><span class="seed" title="No One Survives">NS</span><span class="tname">No One Survives</span></div>
+                <div class="b-team"><span class="seed" title="Silent Reapers">SLR</span><span class="tname">Silent Reapers</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r32-2">
+                <div class="b-team"><span class="seed" title="Shadow Force">SF</span><span class="tname">Shadow Force</span></div>
+                <div class="b-team"><span class="seed" title="Lawt Murad">LM</span><span class="tname">Lawt Murad</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r32-3">
+                <div class="b-team"><span class="seed" title="GgWp Team">GWT</span><span class="tname">GgWp Team</span></div>
+                <div class="b-team"><span class="seed" title="Sosyni">SOS</span><span class="tname">Sosyni</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r32-4">
+                <div class="b-team"><span class="seed" title="Uzniki Vozdyxa">UV</span><span class="tname">Uzniki Vozdyxa</span></div>
+                <div class="b-team"><span class="seed" title="Devstveniki">DV</span><span class="tname">Devstveniki</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r32-5">
+                <div class="b-team"><span class="seed" title="Raven eSports">RVN</span><span class="tname">Raven eSports</span></div>
+                <div class="b-team"><span class="seed" title="Croix eSports">CXS</span><span class="tname">Croix eSports</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r32-6">
+                <div class="b-team"><span class="seed" title="Tushkanchiki">TSH</span><span class="tname">Tushkanchiki</span></div>
+                <div class="b-team"><span class="seed" title="Nos eSports">NOS</span><span class="tname">Nos eSports</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r32-7">
+                <div class="b-team"><span class="seed" title="Zenith">ZNT</span><span class="tname">Zenith</span></div>
+                <div class="b-team"><span class="seed" title="Zenith Academy">ZNA</span><span class="tname">Zenith Academy</span></div>
+              </div>
+              <div class="b-match glass reveal" id="m-r32-8">
+                <div class="b-team"><span class="seed" title="Never Team">NT</span><span class="tname">Never Team</span></div>
+                <div class="b-team"><span class="seed" title="Barcelona">BAR</span><span class="tname">Barcelona</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="ph-sub center-text reveal">Полная сетка появится после жеребьёвки 13 июля</div>
+    </div>
+  </section>
+
+  <div class="bracket-divider" aria-hidden="true">
+    <svg viewBox="0 0 1240 120" preserveAspectRatio="none">
+      <path d="M1240,60 H760 L720,100 H520 L480,60 H0" stroke="url(#bracketGrad)"/>
+    </svg>
+  </div>
+
+  <!-- ================= Sponsors ================= -->
+  <section class="sponsors">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <span class="eyebrow">При поддержке</span>
+        <h2 class="section-title">Наши <span class="accent">спонсоры</span></h2>
+      </div>
+
+      <div class="sponsor-row" data-stagger>
+        <div class="sponsor-card glass reveal">
+          <span class="tag">Официальный беттинг-партнёр</span>
+          <h3>Беттинг-сообщество в Telegram</h3>
+          <a class="cta-btn blue" href="https://t.me/trepbet" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.6 2.7 11c-1 .4-1 1.7.1 2l4.7 1.5 1.8 5.7c.3.9 1.4 1.1 2 .4l2.6-2.8 4.8 3.6c.8.6 1.9.1 2.1-.9l3.2-15c.2-1-.7-1.8-1.7-1.5ZM8.7 14.9l9.6-8.6c.3-.3.6.1.3.4l-8 8.3-.3 3.3-1.6-3.4Z"/></svg>
+            Вступить в Trepbet
+          </a>
+        </div>
+
+        <div class="sponsor-card glass reveal">
+          <span class="tag">Официальный партнёр по мерчу</span>
+          <h3>Brawl Stars Shop</h3>
+          <a class="cta-btn" href="https://t.me/treepsizex1" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.6 2.7 11c-1 .4-1 1.7.1 2l4.7 1.5 1.8 5.7c.3.9 1.4 1.1 2 .4l2.6-2.8 4.8 3.6c.8.6 1.9.1 2.1-.9l3.2-15c.2-1-.7-1.8-1.7-1.5ZM8.7 14.9l9.6-8.6c.3-.3.6.1.3.4l-8 8.3-.3 3.3-1.6-3.4Z"/></svg>
+            Перейти в магазин
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Footer ================= -->
+  <footer>
+    <div class="wrap footer-glass glass reveal">
+      <div class="fmark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 2 L14.5 9 L22 9 L16 13.5 L18 21 L12 16.5 L6 21 L8 13.5 L2 9 L9.5 9 Z"/></svg>
+        Brawl Cup 4
+      </div>
+      <p>© 2026 Турнир. Все права защищены.</p>
+    </div>
+  </footer>
+
+</div>
+
+<div class="fab-stack">
+  <button type="button" class="fab-btn disabled" id="tierlistFab" aria-disabled="true" title="Скоро" aria-label="Team tier list — раздел скоро откроется">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h11M4 12h16M4 18h7"/><circle cx="19" cy="6" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+    Team tier list
+    <span class="fab-badge">Beta</span>
+  </button>
+  <a class="fab-btn" id="newsFab" href="https://extreemov.github.io/tournament_news/" aria-label="Открыть новости турнира">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h13a2 2 0 0 1 2 2v11a1 1 0 0 1-1.5.87L15 17H6a2 2 0 0 1-2-2V5Z"/><path d="M7.5 9h8M7.5 12.5h5"/></svg>
+    News
+  </a>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+<script>
+/* ============================================================
+   BRAWL CUP 4 — behaviour layer
+   Particle backgrounds (Canvas2D + optional Three.js accent),
+   intro sequence, Lenis smooth scroll, GSAP scroll reveals.
+   ============================================================ */
+(() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasGSAP = typeof gsap !== 'undefined';
+  if (hasGSAP && typeof ScrollTrigger !== 'undefined') gsap.registerPlugin(ScrollTrigger);
+
+  /* ----------------------------------------------------------
+     1. Ambient particle field (Canvas2D — always available)
+  ---------------------------------------------------------- */
+  const bgCanvas = document.getElementById('bg-canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  let bgW, bgH, dpr;
+  let particles = [];
+
+  function sizeCanvas(canvas, ctx){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth, h = window.innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return { w, h };
+  }
+
+  function makeParticles(n){
+    const arr = [];
+    for (let i = 0; i < n; i++){
+      const depth = Math.random();
+      arr.push({
+        x: Math.random() * bgW,
+        y: Math.random() * bgH,
+        z: depth,
+        r: 0.6 + depth * 1.8,
+        vy: -(0.05 + depth * 0.22),
+        vx: (Math.random() - 0.5) * 0.06,
+        hue: Math.random() > 0.5 ? 'lime' : 'blue',
+        a: 0.15 + depth * 0.55
+      });
+    }
+    return arr;
+  }
+
+  function resizeBg(){
+    const s = sizeCanvas(bgCanvas, bgCtx);
+    bgW = s.w; bgH = s.h;
+    const count = window.innerWidth < 700 ? 55 : 120;
+    particles = makeParticles(count);
+  }
+
+  function drawBg(){
+    bgCtx.clearRect(0, 0, bgW, bgH);
+    for (const p of particles){
+      p.y += p.vy;
+      p.x += p.vx;
+      if (p.y < -10) p.y = bgH + 10;
+      if (p.x < -10) p.x = bgW + 10;
+      if (p.x > bgW + 10) p.x = -10;
+      const color = p.hue === 'lime' ? `rgba(126,255,150,${p.a})` : `rgba(61,169,252,${p.a})`;
+      bgCtx.beginPath();
+      bgCtx.fillStyle = color;
+      bgCtx.shadowColor = color;
+      bgCtx.shadowBlur = 6 * p.r;
+      bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      bgCtx.fill();
+    }
+    if (!reduceMotion) requestAnimationFrame(drawBg);
+  }
+
+  resizeBg();
+  window.addEventListener('resize', resizeBg);
+  drawBg();
+
+  /* ----------------------------------------------------------
+     2. Intro-only dense particle burst + streaks
+  ---------------------------------------------------------- */
+  const introCanvas = document.getElementById('intro-canvas');
+  const iCtx = introCanvas.getContext('2d');
+  let iW, iH, iParticles, streaks, introRunning = true;
+
+  function resizeIntro(){
+    const s = sizeCanvas(introCanvas, iCtx);
+    iW = s.w; iH = s.h;
+    iParticles = makeParticles(window.innerWidth < 700 ? 90 : 190).map(p => ({...p, x: Math.random()*iW, y: Math.random()*iH}));
+    streaks = Array.from({length: 6}, () => ({
+      x: Math.random() * iW,
+      y: Math.random() * iH * 0.6,
+      len: 120 + Math.random() * 220,
+      speed: 2 + Math.random() * 3,
+      a: 0.08 + Math.random() * 0.12,
+      angle: Math.PI * 0.32
+    }));
+  }
+  resizeIntro();
+  window.addEventListener('resize', () => { if (introRunning) resizeIntro(); });
+
+  function drawIntro(){
+    if (!introRunning) return;
+    iCtx.clearRect(0,0,iW,iH);
+    for (const p of iParticles){
+      p.y += p.vy * 1.4; p.x += p.vx;
+      if (p.y < -10) p.y = iH + 10;
+      const color = p.hue === 'lime' ? `rgba(126,255,150,${p.a})` : `rgba(61,169,252,${p.a})`;
+      iCtx.beginPath();
+      iCtx.fillStyle = color;
+      iCtx.shadowColor = color;
+      iCtx.shadowBlur = 7 * p.r;
+      iCtx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      iCtx.fill();
+    }
+    for (const s of streaks){
+      s.x += Math.cos(s.angle) * s.speed;
+      s.y += Math.sin(s.angle) * s.speed;
+      if (s.x > iW + s.len || s.y > iH + s.len){ s.x = -s.len; s.y = Math.random() * iH * 0.6; }
+      const grad = iCtx.createLinearGradient(s.x, s.y, s.x - Math.cos(s.angle)*s.len, s.y - Math.sin(s.angle)*s.len);
+      grad.addColorStop(0, `rgba(126,255,150,${s.a})`);
+      grad.addColorStop(1, 'rgba(126,255,150,0)');
+      iCtx.strokeStyle = grad;
+      iCtx.lineWidth = 1.2;
+      iCtx.beginPath();
+      iCtx.moveTo(s.x, s.y);
+      iCtx.lineTo(s.x - Math.cos(s.angle)*s.len, s.y - Math.sin(s.angle)*s.len);
+      iCtx.stroke();
+    }
+    requestAnimationFrame(drawIntro);
+  }
+  drawIntro();
+
+  /* ----------------------------------------------------------
+     3. Optional Three.js accent shape (graceful no-op if absent)
+  ---------------------------------------------------------- */
+  function initThreeAccent(){
+    const mount = document.getElementById('three-accent');
+    if (!mount || typeof THREE === 'undefined' || reduceMotion) return;
+    const w = mount.clientWidth, h = mount.clientHeight;
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+    mount.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+    camera.position.z = 6;
+
+    const geo = new THREE.IcosahedronGeometry(2.1, 0);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x5EFF6C, wireframe: true, transparent: true, opacity: 0.55 });
+    const mesh = new THREE.Mesh(geo, mat);
+    scene.add(mesh);
+
+    const geo2 = new THREE.IcosahedronGeometry(2.6, 0);
+    const mat2 = new THREE.MeshBasicMaterial({ color: 0x3DA9FC, wireframe: true, transparent: true, opacity: 0.22 });
+    const mesh2 = new THREE.Mesh(geo2, mat2);
+    scene.add(mesh2);
+
+    let raf;
+    function animate(){
+      raf = requestAnimationFrame(animate);
+      mesh.rotation.x += 0.0028;
+      mesh.rotation.y += 0.004;
+      mesh2.rotation.x -= 0.0016;
+      mesh2.rotation.y -= 0.0022;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      const w2 = mount.clientWidth, h2 = mount.clientHeight;
+      renderer.setSize(w2, h2);
+      camera.aspect = w2 / h2;
+      camera.updateProjectionMatrix();
+    });
+  }
+
+  /* ----------------------------------------------------------
+     4. Intro title lettering
+  ---------------------------------------------------------- */
+  function wrapChars(el){
+    const text = el.textContent;
+    el.textContent = '';
+    [...text].forEach(ch => {
+      const span = document.createElement('span');
+      span.className = 'char';
+      span.textContent = ch === ' ' ? '\u00A0' : ch;
+      el.appendChild(span);
+    });
+  }
+  document.querySelectorAll('.intro-title').forEach(wrapChars);
+
+  /* ----------------------------------------------------------
+     5. Intro timeline
+  ---------------------------------------------------------- */
+  const introEl = document.getElementById('intro');
+  const appEl = document.getElementById('app');
+  const swipeCue = document.getElementById('swipeCue');
+  let entered = false;
+
+  function playIntroTimeline(){
+    if (!hasGSAP){
+      document.querySelector('.intro-mark').style.opacity = 1;
+      document.querySelectorAll('.intro-title .char').forEach(c => { c.style.opacity = 1; c.style.filter='none'; c.style.transform='none'; });
+      document.querySelector('.intro-subtitle').style.opacity = 1;
+      swipeCue.style.opacity = 1;
+      return;
+    }
+    const tl = gsap.timeline({ delay: 0.3 });
+    tl.to('.intro-mark', { opacity: 1, duration: 0.8, ease: 'power2.out' })
+      .to('.intro-title .char', {
+        opacity: 1, y: 0, scale: 1, filter: 'blur(0px)',
+        duration: 0.9, ease: 'power3.out', stagger: 0.045
+      }, '-=0.3')
+      .to('.intro-subtitle', { opacity: 1, duration: 1, ease: 'power2.out' }, '-=0.4')
+      .to(swipeCue, { opacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.2');
+  }
+
+  function enterSite(){
+    if (entered) return;
+    entered = true;
+    introRunning = false;
+    window.removeEventListener('wheel', onWheel);
+    window.removeEventListener('touchstart', onTouchStart);
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('keydown', onKey);
+    swipeCue.removeEventListener('click', enterSite);
+
+    if (hasGSAP){
+      const tl = gsap.timeline({
+        onComplete: () => {
+          introEl.style.display = 'none';
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
+          initThreeAccent();
+          initScrollAnimations();
+          drawBracket();
+          if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+        }
+      });
+      tl.to(introEl, { opacity: 0, scale: 1.06, filter: 'blur(14px)', duration: 1.1, ease: 'power3.inOut' })
+        .fromTo(appEl, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, '-=0.65')
+        .to('.badge-fixed', { opacity: 1, duration: .8, ease:'power2.out' }, '-=0.5');
+    } else {
+      introEl.style.display = 'none';
+      appEl.style.opacity = 1;
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+      document.querySelector('.badge-fixed').style.opacity = 1;
+      initThreeAccent();
+      initScrollAnimations();
+      drawBracket();
+    }
+  }
+
+  let touchStartY = null;
+  function onWheel(e){ if (e.deltaY > 6) enterSite(); }
+  function onTouchStart(e){ touchStartY = e.touches[0].clientY; }
+  function onTouchMove(e){
+    if (touchStartY === null) return;
+    const delta = touchStartY - e.touches[0].clientY;
+    if (delta > 40) enterSite();
+  }
+  function onKey(e){
+    if (['ArrowDown','PageDown','Enter',' '].includes(e.key)) enterSite();
+  }
+
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+  window.addEventListener('wheel', onWheel, { passive: true });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: true });
+  window.addEventListener('keydown', onKey);
+  swipeCue.addEventListener('click', enterSite);
+
+  playIntroTimeline();
+
+  // Safety: if fonts/GSAP are slow, still allow entering after a while automatically-listenable state (no forced auto-enter — user must act).
+
+  /* ----------------------------------------------------------
+     6. Lenis smooth scroll (optional, graceful fallback)
+  ---------------------------------------------------------- */
+  let lenis = null;
+  function initLenis(){
+    if (typeof Lenis === 'undefined' || reduceMotion) return;
+    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1 });
+    function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    if (hasGSAP && typeof ScrollTrigger !== 'undefined'){
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    }
+  }
+  initLenis();
+
+  /* ----------------------------------------------------------
+     7. Scroll-triggered reveals + parallax + card tilt
+  ---------------------------------------------------------- */
+  function initScrollAnimations(){
+    if (!hasGSAP || typeof ScrollTrigger === 'undefined'){
+      document.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform='none'; el.style.filter='none'; });
+      return;
+    }
+
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      gsap.to(el, {
+        opacity: 1, y: 0, filter: 'blur(0px)',
+        duration: 1, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 87%' }
+      });
+    });
+
+    // Staggered groups
+    document.querySelectorAll('[data-stagger]').forEach(group => {
+      const items = group.querySelectorAll('.reveal');
+      gsap.to(items, {
+        opacity: 1, y: 0, filter: 'blur(0px)',
+        duration: .9, ease: 'power3.out', stagger: 0.14,
+        scrollTrigger: { trigger: group, start: 'top 85%' }
+      });
+    });
+
+    // Parallax orbs / floating shapes
+    document.querySelectorAll('[data-speed]').forEach(el => {
+      const speed = parseFloat(el.dataset.speed);
+      gsap.to(el, {
+        yPercent: speed * 100,
+        ease: 'none',
+        scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    });
+
+    // Bracket divider draw-in
+    document.querySelectorAll('.bracket-divider path').forEach(path => {
+      const len = path.getTotalLength ? path.getTotalLength() : 400;
+      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len, opacity: .9 });
+      gsap.to(path, {
+        strokeDashoffset: 0, duration: 1.4, ease: 'power2.out',
+        scrollTrigger: { trigger: path, start: 'top 90%' }
+      });
+    });
+
+    // Hero parallax on background wash
+    gsap.to('.bg-wash', {
+      yPercent: 12,
+      ease: 'none',
+      scrollTrigger: { trigger: '#app', start: 'top top', end: 'bottom bottom', scrub: 0.6 }
+    });
+  }
+
+  /* ----------------------------------------------------------
+     7b. Tournament bracket connector lines (SVG, computed from
+         real element positions so alignment is always exact)
+  ---------------------------------------------------------- */
+  function edgePoint(el, edge, containerRect){
+    const r = el.getBoundingClientRect();
+    const x = edge === 'right' ? (r.right - containerRect.left) : (r.left - containerRect.left);
+    const y = (r.top + r.height / 2) - containerRect.top;
+    return { x, y };
+  }
+
+  function pairLinks(sourceArr, sourceEdge, targetArr, targetEdge){
+    return sourceArr.map((el, i) => [el, sourceEdge, targetArr[Math.floor(i / 2)], targetEdge]);
+  }
+
+  function drawBracket(){
+    const tree = document.getElementById('bracketTree');
+    const svg = document.getElementById('bracketLines');
+    if (!tree || !svg) return;
+
+    const cRect = tree.getBoundingClientRect();
+    const w = Math.ceil(tree.scrollWidth || cRect.width);
+    const h = Math.ceil(tree.scrollHeight || cRect.height);
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h);
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.innerHTML = '';
+
+    const $ = id => document.getElementById(id);
+    const L32 = [1,2,3,4,5,6,7,8].map(n => $(`m-l32-${n}`));
+    const L16 = [1,2,3,4].map(n => $(`m-l16-${n}`));
+    const L8  = [1,2].map(n => $(`m-l8-${n}`));
+    const L4  = [$('m-l4-1')];
+    const FIN = [$('m-final')];
+    const R4  = [$('m-r4-1')];
+    const R8  = [1,2].map(n => $(`m-r8-${n}`));
+    const R16 = [1,2,3,4].map(n => $(`m-r16-${n}`));
+    const R32 = [1,2,3,4,5,6,7,8].map(n => $(`m-r32-${n}`));
+
+    const links = [
+      ...pairLinks(L32,'right',L16,'left'),
+      ...pairLinks(L16,'right',L8,'left'),
+      ...pairLinks(L8,'right',L4,'left'),
+      ...pairLinks(L4,'right',FIN,'left'),
+      ...pairLinks(R32,'left',R16,'right'),
+      ...pairLinks(R16,'left',R8,'right'),
+      ...pairLinks(R8,'left',R4,'right'),
+      ...pairLinks(R4,'left',FIN,'right'),
+    ];
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const paths = [];
+    links.forEach(([fromEl, fromEdge, toEl, toEdge]) => {
+      if (!fromEl || !toEl) return;
+      const a = edgePoint(fromEl, fromEdge, cRect);
+      const b = edgePoint(toEl, toEdge, cRect);
+      const midX = (a.x + b.x) / 2;
+      const d = `M ${a.x} ${a.y} H ${midX} V ${b.y} H ${b.x}`;
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('d', d);
+      svg.appendChild(path);
+      paths.push(path);
+    });
+
+    if (hasGSAP && typeof ScrollTrigger !== 'undefined' && !reduceMotion){
+      paths.forEach(path => {
+        const len = path.getTotalLength ? path.getTotalLength() : 400;
+        gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+      });
+      gsap.to(paths, {
+        strokeDashoffset: 0, duration: 1.1, ease: 'power2.out', stagger: 0.035,
+        scrollTrigger: { trigger: tree, start: 'top 80%' }
+      });
+    }
+  }
+
+  let bracketResizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(bracketResizeTimer);
+    bracketResizeTimer = setTimeout(drawBracket, 150);
+  });
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(() => drawBracket());
+  }
+
+  /* ----------------------------------------------------------
+     8. Card tilt (pointer-driven micro-interaction)
+  ---------------------------------------------------------- */
+  function attachTilt(el, strength = 8){
+    if (reduceMotion || window.matchMedia('(pointer: coarse)').matches) return;
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(800px) rotateX(${(-py * strength).toFixed(2)}deg) rotateY(${(px * strength).toFixed(2)}deg) translateY(-6px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  }
+  document.querySelectorAll('.champ-card, .sponsor-card').forEach(el => attachTilt(el, 6));
+
+  /* ----------------------------------------------------------
+     9. CTA click behaviour — flash animation + open link
+  ---------------------------------------------------------- */
+  document.querySelectorAll('.cta-btn[href]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const url = btn.getAttribute('href');
+      if (!url || url === '#') return;
+      e.preventDefault();
+      window.open(url, '_blank', 'noopener');
+      btn.classList.remove('flash');
+      void btn.offsetWidth;
+      btn.classList.add('flash');
+    });
+  });
+
+  /* ----------------------------------------------------------
+     10. Floating action buttons (News + Team tier list) — fade
+         in after scroll; tier list stays inert (coming soon)
+  ---------------------------------------------------------- */
+  const fabButtons = document.querySelectorAll('.fab-btn');
+  if (fabButtons.length){
+    let fabTicking = false;
+    function updateFab(){
+      const shown = window.scrollY > window.innerHeight * 0.6;
+      fabButtons.forEach(btn => btn.classList.toggle('visible', shown));
+      fabTicking = false;
+    }
+    function onScrollFab(){
+      if (!fabTicking){
+        requestAnimationFrame(updateFab);
+        fabTicking = true;
+      }
+    }
+    window.addEventListener('scroll', onScrollFab, { passive: true });
+    updateFab();
+  }
+
+  const tierlistFab = document.getElementById('tierlistFab');
+  if (tierlistFab){
+    tierlistFab.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+  }
+
+})();
+
+</script>
+</body>
+</html>
